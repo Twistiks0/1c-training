@@ -4,7 +4,9 @@
   --muted:#656861;
   --line:#dedfd6;
   --paper:#faf9f5;
-  --yellow:#ffdb58
+  --surface:#fff;
+  --yellow:#ffdb58;
+  --on-yellow:#252722
 }
 * {
   box-sizing:border-box
@@ -38,7 +40,7 @@ button:focus-visible,a:focus-visible {
 }
 .skip:focus {
   top:0;
-  background:white
+  background:var(--surface)
 }
 aside {
   width:230px;
@@ -199,7 +201,7 @@ header p,.intro {
   font-weight:650
 }
 .btn.light {
-  background:white;
+  background:var(--surface);
   color:var(--ink);
   border-color:var(--line)
 }
@@ -228,7 +230,7 @@ header p,.intro {
   align-items:center;
   gap:18px;
   padding:16px 21px;
-  background:#fff;
+  background:var(--surface);
   border:1px solid var(--line);
   border-radius:14px;
   color:inherit;
@@ -245,6 +247,7 @@ header p,.intro {
   display:grid;
   place-items:center;
   border-radius:13px;
+  color:#252722;
   background:var(--t,#e0e9d8)
 }
 .tile svg {
@@ -282,7 +285,7 @@ header p,.intro {
   padding:25px;
   border:1px solid var(--line);
   border-radius:16px;
-  background:white;
+  background:var(--surface);
   margin:14px 0
 }
 .panel p {
@@ -348,7 +351,7 @@ header p,.intro {
   border:2px solid var(--line);
   border-radius:14px;
   box-shadow:0 3px var(--line);
-  background:white;
+  background:var(--surface);
   color:var(--ink);
   line-height:1.4
 }
@@ -373,6 +376,7 @@ header p,.intro {
   background:#fff7d9
 }
 .choice[aria-pressed=true]:enabled b {
+  color:var(--on-yellow);
   background:var(--yellow)
 }
 .choice:enabled:active {
@@ -394,7 +398,7 @@ header p,.intro {
   color:#8d3221
 }
 .right b,.wrong b {
-  background:white;
+  background:var(--surface);
   font-size:0
 }
 .right b::after,.wrong b::after {
@@ -617,3 +621,71 @@ button:disabled {
 
 [hidden] { display: none; }
 .panel { overflow-wrap: anywhere; }
+
+@media (prefers-color-scheme:dark) {
+  :root {
+    color-scheme:dark;
+    --paper:#10161f;
+    --surface:#1b2532;
+    --ink:#f2f5fa;
+    --muted:#b3c0d0;
+    --line:#38485b
+  }
+  button:focus-visible,a:focus-visible {
+    outline-color:#95d8ff
+  }
+  aside,nav {
+    background:#151e29
+  }
+  nav a,.tail {
+    color:var(--muted)
+  }
+  nav a[aria-current] {
+    background:#313e4e;
+    color:var(--ink)
+  }
+  .offline.ready i {
+    background:#90cf80
+  }
+  .hero {
+    background:#382f1c;
+    border-color:#655632
+  }
+  .eyebrow {
+    color:var(--yellow)
+  }
+  .btn {
+    background:var(--yellow);
+    border-color:var(--yellow);
+    color:var(--on-yellow)
+  }
+  .row:hover {
+    border-color:#8296ac
+  }
+  .bar,.choice b {
+    background:#344357
+  }
+  .choice {
+    --line:#62758b
+  }
+  .choice[aria-pressed=true]:enabled {
+    --line:var(--yellow);
+    background:#40361e
+  }
+  .right,.good {
+    --line:#6abd8c;
+    background:#183b30;
+    color:#abefbf
+  }
+  .wrong,.bad {
+    --line:#e38a7d;
+    background:#49292c;
+    color:#ffc0b5
+  }
+  .warn {
+    color:#ffc0b5
+  }
+  .finish {
+    background:linear-gradient(#383323,var(--surface) 85%)
+  }
+}
