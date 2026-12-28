@@ -70,7 +70,7 @@ function home() {
 function topic(group) {
   return back('#learn','Программа') + header(group.title,group.description) +
     '<div class="modules">' + lessons.filter(item => item.group === group).map(lesson =>
-      row(link(lesson),lesson.title,'Могу объяснить: ' + lesson.cards.filter(learned).length + ' из ' + lesson.cards.length)
+      row(link(lesson),lesson.title,'Решено: ' + lesson.cards.filter(learned).length + ' из ' + lesson.cards.length)
     ).join('') + '</div>';
 }
 
@@ -79,11 +79,11 @@ function review() {
   const upcoming = cards.map(card => progress[card.id]?.due).filter(time => time > Date.now());
   const message = upcoming.length ? 'Следующее повторение ' + new Date(Math.min(...upcoming)).toLocaleString('ru-RU',{day:'numeric', month:'long',hour:'2-digit',minute:'2-digit'}) :
     'После первого урока сюда попадут вопросы для повторения.';
-  return header('Повторение','Вспомни ответ без подсказки и приведи свой пример.') +
+  return header('Повторение','Прочитай материал и выбери один из трёх ответов.') +
     `<div class="panel"><h2>${count ? 'Пора повторить: ' + count : 'Сейчас очередь пуста'}</h2>
     <p>${count ? 'Сначала идут вопросы, которые ждут дольше всего.' : message}</p>
     ${count ? button('#practice','Начать повторение') : button('#learn','К программе')}</div>
-    <div class="panel"><h2>Пробное собеседование</h2><p>Пять случайных вопросов из разных тем. Ответь вслух, как на встрече с работодателем.</p>
+    <div class="panel"><h2>Пробное собеседование</h2><p>Пять случайных вопросов из разных тем. Перед каждым вопросом будет короткое объяснение.</p>
     ${button('#interview','Начать')}</div>`;
 }
 
@@ -93,58 +93,101 @@ function jobs() {
       <a class="source" href="${url}" target="_blank" rel="noopener">Вакансия на ${site} ↗</a></article>`).join('');
 }
 
+const stamp = symbol => `<div class="stamp"><svg viewBox="0 0 80 80" aria-hidden="true">
+  <g stroke="#292c24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <g class="spark" fill="#ffdb58"><path d="M66 2l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/>
+    <path d="M6 17h10m-5-5v10M68 58h8m-4-4v8"/></g>
+    <circle cx="40" cy="42" r="28" fill="${symbol === 'learn' ? '#ffdb58' : '#b9dd9a'}"/>
+    <path transform="translate(22 24) scale(1.5)" fill="none" stroke-width="2"
+      d="${symbol === 'learn' ? icons.learn : 'M5 12l5 5L20 7'}"/>
+  </g></svg></div>`;
+
 function start(list, title, exit) {
   const queue = [...list];
-  const repeated = new Set();
   let index = 0;
-  function show() {
+  let correct = 0;
+  main.innerHTML = `<section class="session">${back(exit,'Выйти')}<div class="eyebrow">${title}</div>
+    <div class="bar"><i style="width:0%"></i></div><div class="small"></div><div class="stage"></div></section>`;
+  const stage = main.querySelector('.stage');
+  const label = main.querySelector('.small');
+  const bar = main.querySelector('.bar i');
+
+  function display(type, content) {
+    stage.innerHTML = `<article class="panel ${type}">${content}</article>`;
+    stage.querySelector('h2').focus({preventScroll:true});
     window.scrollTo(0,0);
+  }
+
+  function study() {
     const card = queue[index];
     if (!card) {
-      main.innerHTML = header('Разбор завершён', 'Ответов с самопроверкой: ' + index) +
-        button(exit,'Вернуться') + '<p class="intro">Вопросы, которые пока трудно объяснить, можно найти в повторении.</p>';
+      label.textContent = 'Занятие завершено';
+      display('finish', `${stamp('check')}<h2 tabindex="-1">Верно с первой попытки: ${correct} из ${list.length}</h2>
+        <p>${list.every(learned) ? 'Все вопросы разобраны. Следующая тренировка появится в разделе «Повторение».' :
+          'Остались ошибки. Эти вопросы уже доступны в разделе «Повторение».'}</p>${button(exit,'Вернуться')}`);
       return;
     }
-    main.innerHTML = back(exit,'Выйти') + `<div class="eyebrow">${title}</div>
-      <div class="bar"><i style="width:${100 * index / queue.length}%"></i></div>
-      <div class="small">Вопрос ${index+1} из ${queue.length}</div><article class="panel">
-      <h2 style="white-space:pre-wrap">${escapeText(card.q)}</h2>
-      <p class="intro">Объясни вслух или запиши ответ своими словами.</p>
-      <textarea aria-label="Твой ответ" placeholder="Мой ответ…"></textarea>
-      <button class="btn" id="reveal">Сверить ответ</button><div class="answer" hidden></div></article>`;
-    main.querySelector('#reveal').onclick = event => {
-      event.target.hidden = true;
-      const answer = main.querySelector('.answer');
-      answer.hidden = false;
-      answer.innerHTML = `<h3>Пример ответа</h3><p style="white-space:pre-wrap">${escapeText(card.a)}</p>
-        <strong>Что важно упомянуть</strong><ul>${card.keys.map(key => '<li>' + escapeText(key) + '</li>').join('')}</ul>
-        <p>Закрой пример рукой и объясни ещё раз. Что получилось?</p>
-        <div class="actions"><button class="btn light" data-score="0">Не вспомнил</button>
-        <button class="btn light" data-score="1">С подсказкой</button>
-        <button class="btn" data-score="2">Могу объяснить</button></div>`;
-      answer.scrollIntoView({block:'nearest'});
-      answer.onclick = event => {
-        if (!event.target.hasAttribute('data-score')) return;
-        const score = Number(event.target.dataset.score);
-        const step = score === 2 ? Math.min((progress[card.id]?.step || 0) + 1, 5) : 0;
-        const minutes = step ? [0,1,3,7,14,30][step] * 1440 : score ? 10 : 0;
-        progress[card.id] = {step, due: Date.now() + minutes * 60000};
-        try { localStorage.setItem(storageKey,JSON.stringify(progress)); } catch { saved = false; }
-        if (!step && !repeated.has(card.id)) {
-          repeated.add(card.id);
-          queue.push(card);
-        }
-        index++;
-        show();
-        warn();
+    label.textContent = index < list.length ? `Материал · ${index+1} из ${list.length}` : 'Работа над ошибками · Материал';
+    display('study', `${stamp('learn')}<h2 tabindex="-1">${escapeText(card.topic)}</h2>
+      <p>${escapeText(card.theory)}</p>
+      <button class="btn">К вопросу ${icon('arrow')}</button>`);
+    stage.querySelector('button').onclick = () => quiz(card);
+  }
+
+  function quiz(card) {
+    const options = [...card.options];
+    for (let i = options.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i+1));
+      [options[i],options[j]] = [options[j],options[i]];
+    }
+    label.textContent = index < list.length ? `Вопрос ${index+1} из ${list.length}` : 'Работа над ошибками · Вопрос';
+    display('quiz', `<h2 tabindex="-1">${escapeText(card.q)}</h2>
+      <div class="choices">${options.map((option,i) =>
+        `<button class="choice" aria-pressed="false"><b>${i+1}</b><span>${escapeText(option)}</span></button>`
+      ).join('')}</div>
+      <div class="answer" role="status" hidden></div>
+      <button class="btn" disabled>Проверить</button>`);
+    const choices = stage.querySelectorAll('.choice');
+    const action = stage.querySelector('.btn');
+    const answer = stage.querySelector('.answer');
+    let selected;
+    choices.forEach((choice,i) => {
+      choice.onclick = () => {
+        choices[selected]?.setAttribute('aria-pressed','false');
+        selected = i;
+        choice.setAttribute('aria-pressed','true');
+        action.disabled = false;
       };
+    });
+    action.onclick = () => {
+      const right = options.indexOf(card.options[0]);
+      const success = selected === right;
+      choices.forEach(choice => { choice.disabled = true; });
+      choices[right].classList.add('right');
+      if (!success) choices[selected].classList.add('wrong');
+      if (index < list.length) {
+        if (success) correct++;
+        else queue.push(card);
+      }
+      const step = success ? Math.min((progress[card.id]?.step || 0) + 1, 5) : 0;
+      progress[card.id] = {step, due: Date.now() + [0,1,3,7,14,30][step] * 86400000};
+      try { localStorage.setItem(storageKey,JSON.stringify(progress)); } catch { saved = false; warn(); }
+      index++;
+      bar.style.width = 100 * index / queue.length + '%';
+      answer.classList.add(success ? 'good' : 'bad');
+      answer.hidden = false;
+      answer.innerHTML = `<h3>${success ? 'Верно!' : 'Верный ответ — ' + escapeText(options[right])}</h3>
+        <p>${escapeText(card.a)}</p>`;
+      action.textContent = index === queue.length ? 'К результатам' : 'Дальше';
+      action.onclick = study;
+      action.scrollIntoView({block:'nearest'});
     };
   }
-  show();
+  study();
 }
 
 function warn() {
-  if (!saved) main.insertAdjacentHTML('afterbegin','<p class="warn">Хранилище недоступно. Прогресс сохранится только до перезагрузки.</p>');
+  if (!saved && !main.querySelector('.warn')) main.insertAdjacentHTML('afterbegin','<p class="warn">Хранилище недоступно. Прогресс сохранится только до перезагрузки.</p>');
 }
 
 function render() {

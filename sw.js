@@ -1,6 +1,6 @@
 // При обновлении файлов приложения увеличьте номер версии кеша.
 const prefix = '1c-practicum:' + self.registration.scope + ':';
-const cacheName = prefix + '1';
+const cacheName = prefix + '2';
 const files = [
   './', './index.html', './style.css', './app.js', './curriculum.js',
   './sources.js', './manifest.webmanifest', './icon.svg',

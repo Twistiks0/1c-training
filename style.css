@@ -18,7 +18,7 @@ body {
 a {
   color:inherit
 }
-button,textarea {
+button {
   font:inherit
 }
 button,a {
@@ -27,7 +27,7 @@ button,a {
 button {
   cursor:pointer
 }
-button:focus-visible,a:focus-visible,textarea:focus-visible {
+button:focus-visible,a:focus-visible {
   outline:3px solid #287250;
   outline-offset:3px
 }
@@ -291,43 +291,140 @@ header p,.intro {
 .panel ul {
   padding-left:22px
 }
-.panel textarea {
-  margin:16px 0 12px;
-  width:100%;
-  min-height:110px;
-  display:block;
-  padding:13px;
-  border:1px solid #aeb3a4;
-  border-radius:8px;
-  background:#fafbf7;
-  color:var(--ink)
-}
-.actions {
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-top:17px
+.session {
+  max-width:740px;
+  margin:auto;
+  scroll-margin-block:20px
 }
 .bar {
-  height:5px;
-  border-radius:4px;
+  height:12px;
+  border-radius:12px;
   background:#e4e6dc;
-  margin:14px 0 18px;
+  margin:14px 0 10px;
   overflow:hidden
 }
 .bar i {
   display:block;
   height:100%;
-  background:#7d955c
+  border-radius:inherit;
+  background:#81b764;
+  box-shadow:inset 0 -3px #0001
+}
+.session .panel {
+  padding:clamp(18px,4vw,36px);
+  border-radius:21px;
+  box-shadow:0 4px #282c250a
+}
+.session .btn {
+  min-height:48px;
+  margin-top:20px;
+  scroll-margin-bottom:calc(90px + env(safe-area-inset-bottom))
+}
+.stamp svg {
+  display:block;
+  width:70px;
+  height:70px;
+  margin-bottom:14px;
+  overflow:visible
+}
+.study p,.answer p,.quiz h2 {
+  white-space:pre-wrap
+}
+.study p {
+  font-size:17px;
+  line-height:1.6
+}
+.choices {
+  display:grid;
+  gap:12px;
+  margin-top:23px
+}
+.choice {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  text-align:left;
+  padding:13px 15px;
+  border:2px solid var(--line);
+  border-radius:14px;
+  box-shadow:0 3px var(--line);
+  background:white;
+  color:var(--ink);
+  line-height:1.4
+}
+.choice b {
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:29px;
+  width:29px;
+  border-radius:9px;
+  background:#efefe9;
+  font-size:14px
+}
+@media(hover:hover) {
+  .choice:enabled:hover {
+    --line:#aaae9f
+  }
+}
+.choice[aria-pressed=true]:enabled {
+  --line:#dcad25;
+  background:#fff7d9
+}
+.choice[aria-pressed=true]:enabled b {
+  background:var(--yellow)
+}
+.choice:enabled:active {
+  transform:translateY(3px);
+  box-shadow:none
+}
+.choice:disabled {
+  opacity:1;
+  cursor:default
+}
+.right,.good {
+  --line:#7caf66;
+  background:#eaf6e0;
+  color:#265522
+}
+.wrong,.bad {
+  --line:#da856d;
+  background:#ffede6;
+  color:#8d3221
+}
+.right b,.wrong b {
+  background:white;
+  font-size:0
+}
+.right b::after,.wrong b::after {
+  content:'✓';
+  font-size:19px;
+  line-height:1
+}
+.wrong b::after {
+  content:'×'
+}
+.finish {
+  text-align:center;
+  background:linear-gradient(#fff5cd,white 85%)
+}
+.finish .stamp svg {
+  margin:0 auto 18px;
+  width:100px;
+  height:100px
 }
 .source {
   font-weight:650;
   text-underline-offset:3px
 }
 .answer {
-  border-top:1px solid var(--line);
-  margin-top:22px;
-  padding-top:18px
+  border-radius:14px;
+  margin-top:21px;
+  padding:15px 18px
+}
+.answer p {
+  margin:6px 0 0
 }
 .warn {
   color:#8e3828
@@ -336,7 +433,51 @@ header p,.intro {
   filter:brightness(.93)
 }
 button:disabled {
-  opacity:.55
+  opacity:.55;
+  cursor:default
+}
+@media(prefers-reduced-motion:no-preference) {
+  .bar i {
+    transition:width .42s cubic-bezier(.22,.85,.32,1)
+  }
+  .session .panel {
+    animation:arrive .28s ease-out
+  }
+  .choice {
+    transition:background .15s,border-color .15s,box-shadow .15s,transform .1s
+  }
+  .choice[aria-pressed=true]:enabled b,.right b {
+    animation:pop .32s ease-out
+  }
+  .wrong {
+    animation:wiggle .31s ease-out
+  }
+  .answer,.finish .btn {
+    animation:arrive .36s cubic-bezier(.2,1.35,.35,1) backwards
+  }
+  .stamp .spark {
+    transform-box:fill-box;
+    transform-origin:center;
+    animation:pop .48s .21s ease-out backwards
+  }
+  .finish .stamp {
+    animation:pop .55s ease-out
+  }
+  .finish .btn {
+    animation-delay:.22s
+  }
+  @keyframes arrive {
+    from { opacity:0; transform:translateY(15px) }
+  }
+  @keyframes pop {
+    0% { opacity:0; transform:scale(.6) rotate(-10deg) }
+    55% { transform:scale(1.13) rotate(4deg) }
+    80% { transform:scale(.96) rotate(-1deg) }
+  }
+  @keyframes wiggle {
+    20%,60% { transform:translateX(-4px) }
+    40%,80% { transform:translateX(4px) }
+  }
 }
 @media(min-width:1500px) {
   main {
@@ -455,6 +596,19 @@ button:disabled {
   }
   .panel {
     padding:19px
+  }
+  .session .btn {
+    width:100%
+  }
+  .session h2 {
+    font-size:21px
+  }
+  .study p,.choice {
+    font-size:16px
+  }
+  .choice {
+    padding:11px;
+    gap:10px
   }
   .hero .btn {
     font-size:13px
